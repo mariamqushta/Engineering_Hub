@@ -162,9 +162,20 @@ namespace Engineering_Hub.Services
 
             if (string.IsNullOrWhiteSpace(webRootPath))
             {
-                webRootPath = Path.Combine(
-                    _environment.ContentRootPath,
-                    "wwwroot");
+                string contentRoot = _environment.ContentRootPath;
+
+                bool contentRootIsWebRoot =
+                    string.Equals(
+                        Path.GetFileName(
+                            contentRoot.TrimEnd(
+                                Path.DirectorySeparatorChar,
+                                Path.AltDirectorySeparatorChar)),
+                        "wwwroot",
+                        StringComparison.OrdinalIgnoreCase);
+
+                webRootPath = contentRootIsWebRoot
+                    ? contentRoot
+                    : Path.Combine(contentRoot, "wwwroot");
             }
 
             string uploadsFolder = Path.Combine(
