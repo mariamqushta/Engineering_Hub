@@ -14,7 +14,6 @@ namespace Engineering_Hub.Services
         {
             _environment = environment;
         }
-
         public async Task<string> SaveFileAsync(
             IFormFile file,
             string folderName)
@@ -24,12 +23,7 @@ namespace Engineering_Hub.Services
                 throw new ArgumentException("File is empty.");
             }
 
-            string uploadsFolder = Path.Combine(
-                _environment.WebRootPath,
-                "uploads",
-                folderName);
-
-            Directory.CreateDirectory(uploadsFolder);
+            string uploadsFolder = GetUploadsFolder(folderName);
 
             string extension = Path.GetExtension(file.FileName);
 
@@ -41,14 +35,13 @@ namespace Engineering_Hub.Services
 
             using (var stream = new FileStream(
                 filePath,
-                FileMode.Create))
+                FileMode.CreateNew))
             {
                 await file.CopyToAsync(stream);
             }
 
             return storedFileName;
         }
-
         public Task DeleteFileAsync(
             string storedFileName,
             string folderName)
@@ -58,11 +51,11 @@ namespace Engineering_Hub.Services
                 return Task.CompletedTask;
             }
 
+            string uploadsFolder = GetUploadsFolder(folderName);
+
             string filePath = Path.Combine(
-                _environment.WebRootPath,
-                "uploads",
-                folderName,
-                storedFileName);
+                uploadsFolder,
+                Path.GetFileName(storedFileName));
 
             if (File.Exists(filePath))
             {
@@ -161,6 +154,27 @@ namespace Engineering_Hub.Services
                 safeFileName);
 
             return File.Exists(filePath) ? filePath : null;
+        }
+
+        private string GetUploadsFolder(string folderName)
+        {
+            string webRootPath = _environment.WebRootPath;
+
+            if (string.IsNullOrWhiteSpace(webRootPath))
+            {
+                webRootPath = Path.Combine(
+                    _environment.ContentRootPath,
+                    "wwwroot");
+            }
+
+            string uploadsFolder = Path.Combine(
+                webRootPath,
+                "uploads",
+                folderName);
+
+            Directory.CreateDirectory(uploadsFolder);
+
+            return uploadsFolder;
         }
     }
 }

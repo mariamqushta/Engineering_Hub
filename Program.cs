@@ -17,13 +17,28 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 var builder = WebApplication.CreateBuilder(args);
+// Ensure wwwroot exists, including on hosting environments
+// where WebRootPath is not initialized automatically.
 
+var webRootPath = builder.Environment.WebRootPath;
+
+if (string.IsNullOrWhiteSpace(webRootPath))
+{
+    webRootPath = Path.Combine(
+        builder.Environment.ContentRootPath,
+        "wwwroot");
+
+    builder.WebHost.UseWebRoot(webRootPath);
+}
+
+Directory.CreateDirectory(webRootPath);
 // Add services to the container.
 builder.Services.Configure<FormOptions>(options =>
 {
