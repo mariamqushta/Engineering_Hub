@@ -25,14 +25,11 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 var builder = WebApplication.CreateBuilder(args);
-// Ensure wwwroot exists, including on hosting environments
-// where WebRootPath is not initialized automatically.
 
-// MonsterASP: the published application root is the website root.
-// Local Development continues using the normal wwwroot folder.
+// MonsterASP: use the website root as the static files root.
 if (!builder.Environment.IsDevelopment())
 {
-    builder.Environment.WebRootPath = builder.Environment.ContentRootPath;
+    builder.WebHost.UseWebRoot(builder.Environment.ContentRootPath);
 }
 // Add services to the container.
 builder.Services.Configure<FormOptions>(options =>
@@ -192,7 +189,15 @@ builder.Services.AddSignalR();
 var app = builder.Build();
 
 
+app.Logger.LogWarning(
+    "ContentRootPath: {Path}",
+    app.Environment.ContentRootPath
+);
 
+app.Logger.LogWarning(
+    "WebRootPath: {Path}",
+    app.Environment.WebRootPath
+);
 var videoPath = Path.Combine(
     app.Environment.WebRootPath ?? "",
     "uploads",
