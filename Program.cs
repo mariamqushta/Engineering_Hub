@@ -32,7 +32,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Local Development continues using the normal wwwroot folder.
 if (!builder.Environment.IsDevelopment())
 {
-    builder.WebHost.UseWebRoot(builder.Environment.ContentRootPath);
+    builder.Environment.WebRootPath = builder.Environment.ContentRootPath;
 }
 // Add services to the container.
 builder.Services.Configure<FormOptions>(options =>
