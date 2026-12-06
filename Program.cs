@@ -24,6 +24,7 @@ using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.FileProviders;
 var builder = WebApplication.CreateBuilder(args);
 
 // MonsterASP: use the website root as the static files root.
@@ -342,7 +343,16 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+var uploadsPath = Path.Combine(
+    app.Environment.ContentRootPath,
+    "uploads"
+);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads"
+});
 app.UseCors("AngularPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
