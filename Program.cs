@@ -27,7 +27,12 @@ var builder = WebApplication.CreateBuilder(args);
 // Ensure wwwroot exists, including on hosting environments
 // where WebRootPath is not initialized automatically.
 
-
+// MonsterASP: the published application root is the website root.
+// Local Development continues using the normal wwwroot folder.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.WebHost.UseWebRoot(builder.Environment.ContentRootPath);
+}
 // Add services to the container.
 builder.Services.Configure<FormOptions>(options =>
 {
