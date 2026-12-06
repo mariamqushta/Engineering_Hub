@@ -190,6 +190,63 @@ builder.Services.AddAuthentication(op => op.DefaultAuthenticateScheme = "myschem
 builder.Services.AddSignalR();
 var app = builder.Build();
 
+
+
+var videoPath = Path.Combine(
+    app.Environment.WebRootPath ?? "",
+    "uploads",
+    "videos",
+    "367a8b53-f94e-4860-a90e-0c19e3a74a98.mp4"
+);
+
+var pdfPath = Path.Combine(
+    app.Environment.WebRootPath ?? "",
+    "uploads",
+    "pdfs",
+    "a11b82f3-0a3b-4b9a-bd2b-323b2fbb4bf4.pdf"
+);
+
+app.Logger.LogWarning("===== STORAGE DIAGNOSTICS =====");
+
+app.Logger.LogWarning(
+    "ContentRootPath: {Path}",
+    app.Environment.ContentRootPath
+);
+
+app.Logger.LogWarning(
+    "WebRootPath: {Path}",
+    app.Environment.WebRootPath
+);
+
+app.Logger.LogWarning(
+    "Video physical path: {Path}",
+    videoPath
+);
+
+app.Logger.LogWarning(
+    "Video exists: {Exists}",
+    File.Exists(videoPath)
+);
+
+app.Logger.LogWarning(
+    "PDF physical path: {Path}",
+    pdfPath
+);
+
+app.Logger.LogWarning(
+    "PDF exists: {Exists}",
+    File.Exists(pdfPath)
+);
+
+app.Logger.LogWarning("===== END STORAGE DIAGNOSTICS =====");
+
+
+
+
+
+
+
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
